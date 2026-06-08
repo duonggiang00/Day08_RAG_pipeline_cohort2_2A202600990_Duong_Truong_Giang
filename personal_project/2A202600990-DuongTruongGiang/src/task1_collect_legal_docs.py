@@ -18,7 +18,12 @@ Gợi ý văn bản:
     - Nghị định 57/2022/NĐ-CP về danh mục chất ma tuý
 """
 
+import sys
+import io
 from pathlib import Path
+
+# Fix encoding cho Windows terminal (tránh UnicodeEncodeError với ký tự đặc biệt)
+sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
 
 DATA_DIR = Path(__file__).parent.parent / "data" / "landing" / "legal"
 
@@ -26,7 +31,7 @@ DATA_DIR = Path(__file__).parent.parent / "data" / "landing" / "legal"
 def setup_directory():
     """Tạo thư mục data/landing/legal/ nếu chưa có."""
     DATA_DIR.mkdir(parents=True, exist_ok=True)
-    print(f"✓ Thư mục đã sẵn sàng: {DATA_DIR}")
+    print(f"[OK] Thu muc da san sang: {DATA_DIR}")
 
 
 # TODO: Tải file PDF/DOCX về DATA_DIR
@@ -40,8 +45,25 @@ def setup_directory():
 #     response = requests.get(url)
 #     filepath = DATA_DIR / filename
 #     filepath.write_bytes(response.content)
-#     print(f"✓ Đã tải: {filepath}")
+#     print(f"[OK] Da tai: {filepath}")
 
 
 if __name__ == "__main__":
     setup_directory()
+
+    # Kiểm tra số file đã có
+    valid_extensions = {".pdf", ".docx", ".doc"}
+    files = [f for f in DATA_DIR.iterdir()
+             if f.is_file() and f.suffix.lower() in valid_extensions]
+
+    print(f"[OK] So van ban phap luat hien co: {len(files)}")
+    for f in files:
+        size_kb = f.stat().st_size // 1024
+        print(f"  - {f.name} ({size_kb} KB)")
+
+    if len(files) < 3:
+        needed = 3 - len(files)
+        print(f"[WARN] Can them {needed} van ban nua de dat yeu cau toi thieu 3 file.")
+        print(f"[INFO] Hay tai thu cong vao: {DATA_DIR}")
+    else:
+        print("[OK] Da du 3 van ban phap luat. Task 1 hoan thanh!")
